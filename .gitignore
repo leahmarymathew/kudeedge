@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Models (large binaries — generated at docker build time via generate_model.py)
+*.onnx
+*.pkl
+*.joblib
+/models/
+
+# KubeEdge runtime files
+# (cloudcore.yaml / edgecore.yaml are templates and ARE committed)
+*.db              # edgecore.db SQLite database
+kubeedge/*.token  # join tokens — treat like passwords
+
+# KubeEdge / TLS certificates and keys (never commit private keys)
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+ca/
+certs/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.xml
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Kubernetes secrets (never commit)
+*secret*.yaml
+*secret*.json
