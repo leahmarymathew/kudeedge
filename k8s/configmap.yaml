@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: onnx-model-config
+  namespace: kubeedge-inference
+  labels:
+    app: edge-inference
+data:
+  # Model identity
+  MODEL_NAME: "iris-classifier"
+  MODEL_PATH: "/models/iris_classifier.onnx"
+
+  # Input/output metadata
+  INPUT_SHAPE: "4"
+  CLASS_LABELS: "setosa,versicolor,virginica"
+
+  # Server
+  SERVER_PORT: "8080"
+
+  # (Optional) URL to pull a larger model at pod startup instead of baking into image
+  # MODEL_URL: "https://your-object-store/models/iris_classifier.onnx"
