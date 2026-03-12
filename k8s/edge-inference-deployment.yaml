@@ -1,0 +1,73 @@
+# Static manifest for a single named edge node.
+# In production the cloud-scheduler creates per-node Deployments dynamically.
+# Use this manifest for manual testing or when only one edge node is known ahead of time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-inference-server
+  namespace: kubeedge-inference
+  labels:
+    app: edge-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edge-inference
+  template:
+    metadata:
+      labels:
+        app: edge-inference
+    spec:
+      # Pin workload to KubeEdge edge nodes
+      nodeSelector:
+        node-role.kubernetes.io/edge: ""
+
+      # Edge nodes may carry a NoSchedule taint
+      tolerations:
+        - key: "node-role.kubernetes.io/edge"
+          operator: "Exists"
+          effect: "NoSchedule"
+
+      containers:
+        - name: inference-server
+          image: edge-inference:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+
+          # Populate env from ConfigMap
+          envFrom:
+            - configMapRef:
+                name: onnx-model-config
+
+          # Expose the pod's own node name to the server for response tagging
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
