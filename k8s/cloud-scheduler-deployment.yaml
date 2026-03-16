@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-scheduler
+  namespace: kubeedge-inference
+  labels:
+    app: cloud-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-scheduler
+  template:
+    metadata:
+      labels:
+        app: cloud-scheduler
+    spec:
+      serviceAccountName: ml-scheduler
+
+      # Must run on the cloud node, not on edge nodes
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+
+      containers:
+        - name: scheduler
+          image: cloud-scheduler:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+
+          env:
+            - name: NAMESPACE
+              value: "kubeedge-inference"
+            - name: EDGE_LABEL_KEY
+              value: "node-role.kubernetes.io/edge"
+            - name: INFERENCE_IMAGE
+              value: "edge-inference:latest"
+            - name: INFERENCE_PORT
+              value: "8080"
+            - name: CONFIGMAP_NAME
+              value: "onnx-model-config"
+            - name: SCHEDULER_PORT
+              value: "8000"
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-scheduler-service
+  namespace: kubeedge-inference
+  labels:
+    app: cloud-scheduler
+spec:
+  selector:
+    app: cloud-scheduler
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP
