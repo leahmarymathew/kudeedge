@@ -1,0 +1,52 @@
+# KubeEdge CloudCore configuration — KubeEdge v1.17
+# Replace CLOUD_NODE_IP with the actual cloud node IP before running setup-cloud.sh.
+apiVersion: cloudcore.config.kubeedge.io/v1alpha2
+kind: CloudCore
+kubeAPIConfig:
+  kubeConfig: /root/.kube/config
+  master: ""
+modules:
+  cloudHub:
+    advertiseAddress:
+      - "CLOUD_NODE_IP"
+    nodeLimit: 100
+    tlsCAFile: /etc/kubeedge/ca/rootCA.crt
+    tlsCertFile: /etc/kubeedge/certs/server.crt
+    tlsKeyFile: /etc/kubeedge/certs/server.key
+    unixsocket:
+      address: unix:///var/lib/kubeedge/kubeedge.sock
+      enable: true
+    websocket:
+      address: 0.0.0.0
+      enable: true
+      port: 10000
+    quic:
+      address: 0.0.0.0
+      enable: false
+      maxIncomingStreams: 10000
+      port: 10001
+  cloudStream:
+    # Set enable: true to allow kubectl logs/exec to reach edge pods
+    enable: false
+    streamPort: 10003
+    tlsStreamCAFile: /etc/kubeedge/ca/streamCA.crt
+    tlsStreamCertFile: /etc/kubeedge/certs/stream.crt
+    tlsStreamPrivateKeyFile: /etc/kubeedge/certs/stream.key
+    tlsTunnelCAFile: /etc/kubeedge/ca/rootCA.crt
+    tlsTunnelCertFile: /etc/kubeedge/certs/server.crt
+    tlsTunnelPrivateKeyFile: /etc/kubeedge/certs/server.key
+    tunnelPort: 10004
+  dynamicController:
+    enable: false
+  edgeController:
+    enable: true
+    load:
+      updateNodeStatusWorkers: 1
+      updatePodStatusWorkers: 1
+  syncController:
+    enable: true
+  router:
+    address: 0.0.0.0
+    enable: false
+    port: 9443
+    restTimeout: 60

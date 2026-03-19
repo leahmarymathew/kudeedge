@@ -1,0 +1,68 @@
+# KubeEdge EdgeCore configuration — KubeEdge v1.17
+# Replace all PLACEHOLDER values before running setup-edge.sh.
+apiVersion: edgecore.config.kubeedge.io/v1alpha2
+kind: EdgeCore
+database:
+  dataSource: /var/lib/kubeedge/edgecore.db
+  driverName: sqlite3
+modules:
+  edgeHub:
+    enable: true
+    heartbeat: 15
+    httpServer: https://CLOUD_NODE_IP:10002
+    websocket:
+      enable: true
+      server: "CLOUD_NODE_IP:10000"
+      handshakeTimeout: 30
+      readDeadline: 15
+      writeDeadline: 15
+    quic:
+      enable: false
+      server: "CLOUD_NODE_IP:10001"
+      handshakeTimeout: 30
+      readDeadline: 15
+      writeDeadline: 15
+    # Obtain with: keadm gettoken   (run on the cloud node after setup-cloud.sh)
+    token: "REPLACE_WITH_TOKEN_FROM_KEADM_GETTOKEN"
+    tlsCertFile: /etc/kubeedge/certs/server.crt
+    tlsPrivateKeyFile: /etc/kubeedge/certs/server.key
+    tlsHandshakeTimeoutSecond: 30
+    rotateCertificates: true
+  edgeStream:
+    enable: false
+    server: "CLOUD_NODE_IP:10004"
+    tlsTunnelCAFile: /etc/kubeedge/ca/rootCA.crt
+    tlsTunnelCertFile: /etc/kubeedge/certs/server.crt
+    tlsTunnelPrivateKeyFile: /etc/kubeedge/certs/server.key
+  edged:
+    enable: true
+    # Hostname of this edge node as it should appear in kubectl get nodes
+    hostnameOverride: "EDGE_NODE_HOSTNAME"
+    # IP of this edge node
+    nodeIP: "EDGE_NODE_IP"
+    registerNode: true
+    cgroupDriver: cgroupfs
+    cgroupsPerQOS: true
+    runtimeType: docker
+    remoteRuntimeEndpoint: unix:///var/run/dockershim.sock
+    remoteImageEndpoint: unix:///var/run/dockershim.sock
+    imageGCHighThreshold: 80
+    imageGCLowThreshold: 40
+    imagePullProgressDeadline: 60
+    maximumDeadContainersPerPod: 1
+  eventBus:
+    enable: false
+    mqttMode: 2
+    mqttServerExternal: tcp://127.0.0.1:1883
+    mqttServerInternal: tcp://127.0.0.1:1884
+    mqttQOS: 0
+    mqttRetain: false
+  metaManager:
+    enable: true
+    podStatusSyncInterval: 60
+    remoteQueryTimeout: 60
+  serviceBus:
+    enable: false
+    port: 9060
+    server: 127.0.0.1
+    timeout: 60
